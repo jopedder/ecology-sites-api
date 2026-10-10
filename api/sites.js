@@ -32,9 +32,11 @@ function getRings(geometry) {
 }
 
 function distToGeometry(searchLat, searchLng, geometry) {
-  const rings = getRings(geometry);
+  // Lines (e.g. Chalk Rivers) have "paths" not "rings" - measure distance to the line, no "inside" test
+  const isLine = !!geometry?.paths;
+  const rings = isLine ? geometry.paths : getRings(geometry);
   if (!rings.length) return null;
-  for (const ring of rings) {
+  if (!isLine) for (const ring of rings) {
     if (ring.length >= 3 && pointInRing(searchLng, searchLat, ring)) return 0;
   }
   let minDist = Infinity;
@@ -92,28 +94,28 @@ const WALES = "https://datamap.gov.wales/geoserver/inspire-nrw/ows";
 
 const SOURCES = [
   // England core
-  { id:"sssi_en",    outputId:"sssi",   url:`${NE}/SSSI_England/FeatureServer/0/query`,                          nameField:"SSSI_NAME" },
+  { id:"sssi_en",    outputId:"sssi",   url:`${NE}/SSSI_England/FeatureServer/0/query`,                          nameField:"NAME" },
   { id:"sac_en",     outputId:"sac",    url:`${NE}/Special_Areas_of_Conservation_England/FeatureServer/0/query`, nameField:"SAC_NAME" },
   { id:"spa_en",     outputId:"spa",    url:`${NE}/Special_Protection_Areas_England/FeatureServer/0/query`,      nameField:"SPA_NAME" },
   { id:"ramsar_en",  outputId:"ramsar", url:`${NE}/Ramsar_England/FeatureServer/0/query`,                        nameField:"NAME" },
-  { id:"nnr_en",     outputId:"nnr",    url:`${NE}/National_Nature_Reserves_England/FeatureServer/0/query`,      nameField:"NNR_NAME" },
+  { id:"nnr_en",     outputId:"nnr",    url:`${NE}/National_Nature_Reserves_England/FeatureServer/0/query`,      nameField:"NAME" },
   { id:"np_en",      outputId:"np",     url:`${NE}/National_Parks_England/FeatureServer/0/query`,                nameField:"NAME" },
-  { id:"lnr_en",     outputId:"lnr",    url:`${NE}/Local_Nature_Reserves_England/FeatureServer/0/query`,         nameField:"LNR_NAME" },
+  { id:"lnr_en",     outputId:"lnr",    url:`${NE}/Local_Nature_Reserves_England/FeatureServer/0/query`,         nameField:"NAME" },
   // England optional
   { id:"aonb_en",    outputId:"aonb",   url:`${NE}/Areas_of_Outstanding_Natural_Beauty_England/FeatureServer/0/query`,         nameField:"NAME" },
-  { id:"lpo_en",     outputId:"lpo",    url:`${NE}/Limestone_Pavement_Orders_England/FeatureServer/0/query`,                   nameField:"NAME" },
+  { id:"lpo_en",     outputId:"lpo",    url:`${NE}/Limestone_Pavement_Orders_England/FeatureServer/0/query`,                   nameField:"SITE_NAME" },
   { id:"cp_en",      outputId:"cp",     url:`${NE}/Country_Parks_England/FeatureServer/0/query`,                               nameField:"NAME" },
   { id:"aw_en",      outputId:"aw",     url:`${NE}/Ancient_Woodland_England/FeatureServer/0/query`,                            nameField:"NAME" },
-  { id:"phi_en",     outputId:"phi",    url:`${NE}/Priority_Habitats_Inventory_England/FeatureServer/0/query`,                 nameField:"Main_Habit" },
-  { id:"wpp_en",     outputId:"wpp",    url:`${NE}/Wood_Pasture_and_Parkland/FeatureServer/0/query`,                           nameField:"NAME" },
-  { id:"to_en",      outputId:"to",     url:`${NE}/Traditional_Orchards_HAP_England/FeatureServer/0/query`,                    nameField:"NAME" },
-  { id:"cr_en",      outputId:"cr",     url:`${NE}/Chalk_Rivers_England/FeatureServer/0/query`,                                nameField:"NAME" },
-  { id:"nia_en",     outputId:"nia",    url:`${NE}/Nature_Improvement_Areas_England/FeatureServer/0/query`,                    nameField:"NAME" },
+  { id:"phi_en",     outputId:"phi",    url:`${NE}/Priority_Habitats_Inventory_England/FeatureServer/1/query`,                 nameField:"MainHabs" },
+  { id:"wpp_en",     outputId:"wpp",    url:`${NE}/Wood_Pasture_and_Parkland/FeatureServer/0/query`,                           nameField:"MainHabs" },
+  { id:"to_en",      outputId:"to",     url:`${NE}/Traditional_Orchards_HAP_England/FeatureServer/0/query`,                    nameField:"Prihabtxt" },
+  { id:"cr_en",      outputId:"cr",     url:`${NE}/Chalk_Rivers_England/FeatureServer/0/query`,                                nameField:"rivname", defaultName:"Chalk river" },
+  { id:"nia_en",     outputId:"nia",    url:`${NE}/Nature_Improvement_Areas_England/FeatureServer/0/query`,                    nameField:"NIA_NAME" },
   { id:"nca_en",     outputId:"nca",    url:`${NE}/National_Character_Areas_England/FeatureServer/0/query`,                    nameField:"JCANAME" },
   // Scotland
   { id:"sssi_sc",    outputId:"sssi",   url:`${SC}/Sites_of_Special_Scientific_Interest/FeatureServer/0/query`, nameField:"NAME" },
-  { id:"sac_sc",     outputId:"sac",    url:`${SC}/SAC_clip/FeatureServer/0/query`,                             nameField:"NAME" },
-  { id:"spa_sc",     outputId:"spa",    url:`${SC}/SPA_clip/FeatureServer/0/query`,                             nameField:"NAME" },
+  { id:"sac_sc",     outputId:"sac",    url:`${SC}/Special_Areas_of_Conservation/FeatureServer/0/query`, nameField:"NAME" },
+  { id:"spa_sc",     outputId:"spa",    url:`${SC}/Special_Protection_Areas/FeatureServer/0/query`,     nameField:"NAME" },
   { id:"ramsar_sc",  outputId:"ramsar", url:`${SC}/RAMSAR_Wetlands_of_International_Importance/FeatureServer/0/query`, nameField:"NAME" },
   { id:"nnr_sc",     outputId:"nnr",    url:`${SC}/NNR_WEBSITE_DATA/FeatureServer/0/query`,                     nameField:"NAME" },
   { id:"lnr_sc",     outputId:"lnr",    url:`${SC}/LNR_dashboard_keep_this_one/FeatureServer/0/query`,          nameField:"NAME" },
@@ -152,14 +154,20 @@ async function queryArcGIS(source, searchLat, searchLng, radius) {
   });
   const r = await fetch(`${source.url}?${params}`);
   const data = await r.json();
+  // ArcGIS reports problems as a 200 with an {error} body - throw so it gets logged below
+  // instead of silently looking like "no sites found" (how the PHI break went unnoticed, Oct 2026)
+  if (data.error) throw new Error(`${data.error.code} ${data.error.message}`);
   return (data.features || []).map(f => {
     const a = f.attributes || {};
-    const name = toTitleCase(a[source.nameField] || a.NAME || a.SITE_NAME || "Unnamed site");
+    const pick = v => (v != null && String(v).trim()) ? String(v).trim() : null;
+    const name = toTitleCase(pick(a[source.nameField]) || pick(a.NAME) || pick(a.SITE_NAME) || source.defaultName || "Unnamed site");
+    // PHI placeholder records, not real habitats (AutoBat's Habitats screen skips these too)
+    if (source.outputId === "phi" && name.toLowerCase().startsWith("no main habitat")) return null;
     const rawDist = distToGeometry(searchLat, searchLng, f.geometry);
     const distanceM = rawDist != null ? Math.round(rawDist) : null;
     const rings = ringsToLeaflet(getRings(f.geometry));
     return { name, distanceM, rings };
-  });
+  }).filter(Boolean);
 }
 
 async function queryWFS(source, searchLat, searchLng, radius) {
@@ -200,7 +208,7 @@ export default async function handler(req, res) {
       return source.wfs
         ? await queryWFS(source, searchLat, searchLng, radiusM)
         : await queryArcGIS(source, searchLat, searchLng, radiusM);
-    } catch(e) { return []; }
+    } catch(e) { console.error(`[sites] ${source.id} failed:`, e.message); return []; }
   }));
 
   const buckets = {};
