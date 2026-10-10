@@ -190,6 +190,23 @@ async function queryWFS(source, searchLat, searchLng, radius) {
   });
 }
 
+// Which UK country the site is in, so failure warnings are only for that country's sources.
+// 1) inside NE's England boundary -> England (authoritative)
+// 2) else nearest postcode's country (postcodes.io; finds nothing in remote areas)
+// 3) else rough boxes for remote sites, kept clear of the English border; null = unknown -> report all
+async function siteCountry(lat, lng, inEnglandP) {
+  if (await inEnglandP === true) return "England";
+  try {
+    const d = await (await fetch(`https://api.postcodes.io/postcodes?lon=${lng}&lat=${lat}&radius=2000&limit=1`)).json();
+    const c = d?.result?.[0]?.country;
+    if (["England","Wales","Scotland","Northern Ireland"].includes(c)) return c;
+  } catch(e) {}
+  if (lng < -5.3 && lat > 53.9 && lat < 55.4) return "Northern Ireland";
+  if (lat > 54.6) return "Scotland";
+  if (lng < -2.7 && lat > 51.3 && lat < 53.5) return "Wales";
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -233,8 +250,9 @@ export default async function handler(req, res) {
     features.sort((a, b) => (a.distanceM ?? Infinity) - (b.distanceM ?? Infinity));
     results[id] = deduplicateByName(features);
   }
-  const inEngland = await inEnglandP;
-  const relevantFailed = inEngland === true ? failed.filter(f => f.country === "England") : failed;
+  const country = await siteCountry(searchLat, searchLng, inEnglandP);
+  const relevantFailed = country ? failed.filter(f => f.country === country) : failed;
+  if (country) results._country = country;
   if (relevantFailed.length) results._failed = relevantFailed; // only present when something relevant broke
 
   return res.status(200).json(results);
