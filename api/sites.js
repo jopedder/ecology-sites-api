@@ -203,12 +203,15 @@ export default async function handler(req, res) {
   const requestedIds = layers ? new Set(layers.split(",")) : CORE_IDS;
   const activeSources = SOURCES.filter(s => requestedIds.has(s.outputId));
 
+  // Sources that errored, so AutoBat can warn "couldn't check X" instead of implying "none found"
+  const failed = [];
+  const COUNTRY = { en:"England", sc:"Scotland", wa:"Wales", ni:"Northern Ireland" };
   const sourceResults = await Promise.all(activeSources.map(async source => {
     try {
       return source.wfs
         ? await queryWFS(source, searchLat, searchLng, radiusM)
         : await queryArcGIS(source, searchLat, searchLng, radiusM);
-    } catch(e) { console.error(`[sites] ${source.id} failed:`, e.message); return []; }
+    } catch(e) { console.error(`[sites] ${source.id} failed:`, e.message); failed.push({ layer: source.outputId, country: COUNTRY[source.id.split("_").pop()] || "" }); return []; }
   }));
 
   const buckets = {};
@@ -223,6 +226,7 @@ export default async function handler(req, res) {
     features.sort((a, b) => (a.distanceM ?? Infinity) - (b.distanceM ?? Infinity));
     results[id] = deduplicateByName(features);
   }
+  if (failed.length) results._failed = failed; // only present when something broke
 
   return res.status(200).json(results);
 }
