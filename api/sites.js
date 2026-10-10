@@ -206,6 +206,13 @@ export default async function handler(req, res) {
   // Sources that errored, so AutoBat can warn "couldn't check X" instead of implying "none found"
   const failed = [];
   const COUNTRY = { en:"England", sc:"Scotland", wa:"Wales", ni:"Northern Ireland" };
+  // Is the site inside England? (point-in-polygon against NE's National Character Areas, which tile
+  // all of England). Used to drop failure warnings for other countries' sources - Jo works in England.
+  // If this check itself fails we don't know, so all failures are reported (safe default).
+  const inEnglandP = fetch(`${NE}/National_Character_Areas_England/FeatureServer/0/query?${new URLSearchParams({
+    geometry: JSON.stringify({ x: searchLng, y: searchLat }), geometryType: "esriGeometryPoint", inSR: "4326",
+    spatialRel: "esriSpatialRelIntersects", returnCountOnly: "true", f: "json" })}`)
+    .then(r => r.json()).then(d => typeof d.count === "number" ? d.count > 0 : null).catch(() => null);
   const sourceResults = await Promise.all(activeSources.map(async source => {
     try {
       return source.wfs
@@ -226,7 +233,9 @@ export default async function handler(req, res) {
     features.sort((a, b) => (a.distanceM ?? Infinity) - (b.distanceM ?? Infinity));
     results[id] = deduplicateByName(features);
   }
-  if (failed.length) results._failed = failed; // only present when something broke
+  const inEngland = await inEnglandP;
+  const relevantFailed = inEngland === true ? failed.filter(f => f.country === "England") : failed;
+  if (relevantFailed.length) results._failed = relevantFailed; // only present when something relevant broke
 
   return res.status(200).json(results);
 }
