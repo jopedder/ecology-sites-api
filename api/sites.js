@@ -95,7 +95,7 @@ const WALES = "https://datamap.gov.wales/geoserver/inspire-nrw/ows";
 const SOURCES = [
   // England core
   { id:"sssi_en",    outputId:"sssi",   url:`${NE}/SSSI_England/FeatureServer/0/query`,                          nameField:"NAME" },
-  { id:"sac_en",     outputId:"sac",    url:`${NE}/Special_Areas_of_Conservation_England/FeatureServer/0/query`, nameField:"SAC_NAME" },
+  { id:"sac_en",     outputId:"sac",    url:`${NE}/Special_Areas_of_Conservation_England/FeatureServer/1/query`, nameField:"SAC_NAME" },
   { id:"spa_en",     outputId:"spa",    url:`${NE}/Special_Protection_Areas_England/FeatureServer/0/query`,      nameField:"SPA_NAME" },
   { id:"ramsar_en",  outputId:"ramsar", url:`${NE}/Ramsar_England/FeatureServer/0/query`,                        nameField:"NAME" },
   { id:"nnr_en",     outputId:"nnr",    url:`${NE}/National_Nature_Reserves_England/FeatureServer/0/query`,      nameField:"NAME" },
@@ -106,7 +106,7 @@ const SOURCES = [
   { id:"lpo_en",     outputId:"lpo",    url:`${NE}/Limestone_Pavement_Orders_England/FeatureServer/0/query`,                   nameField:"SITE_NAME" },
   { id:"cp_en",      outputId:"cp",     url:`${NE}/Country_Parks_England/FeatureServer/0/query`,                               nameField:"NAME" },
   { id:"aw_en",      outputId:"aw",     url:`${NE}/Ancient_Woodland_England/FeatureServer/0/query`,                            nameField:"NAME" },
-  { id:"phi_en",     outputId:"phi",    url:`${NE}/Priority_Habitats_Inventory_England/FeatureServer/1/query`,                 nameField:"MainHabs" },
+  { id:"phi_en",     outputId:"phi",    url:`${NE}/Priority_Habitats_Inventory_England/FeatureServer/0/query`,                 nameField:"MainHabs" },
   { id:"wpp_en",     outputId:"wpp",    url:`${NE}/Wood_Pasture_and_Parkland/FeatureServer/0/query`,                           nameField:"MainHabs" },
   { id:"to_en",      outputId:"to",     url:`${NE}/Traditional_Orchards_HAP_England/FeatureServer/0/query`,                    nameField:"Prihabtxt" },
   { id:"cr_en",      outputId:"cr",     url:`${NE}/Chalk_Rivers_England/FeatureServer/0/query`,                                nameField:"rivname", defaultName:"Chalk river" },
@@ -152,8 +152,25 @@ async function queryArcGIS(source, searchLat, searchLng, radius) {
     outSR: "4326",
     f: "json",
   });
-  const r = await fetch(`${source.url}?${params}`);
-  const data = await r.json();
+  let r = await fetch(`${source.url}?${params}`);
+  let data = await r.json();
+  // Natural England keeps renumbering layers (PHI 0->1->0, SAC 0->1; Oct/Dec 2026).
+  // If the layer number fails, look up the service's current layer and retry once.
+  if (data.error && /\/FeatureServer\/\d+\/query$/.test(source.url)) {
+    try {
+      const base = source.url.replace(/\/\d+\/query$/, "");
+      const svc = await (await fetch(`${base}?f=json`)).json();
+      const id = svc.layers && svc.layers[0] && svc.layers[0].id;
+      if (id != null) {
+        const fixed = `${base}/${id}/query`;
+        if (fixed !== source.url) {
+          console.error(`[sites] ${source.id} layer moved - retrying ${fixed} (update the URL in sites.js)`);
+          r = await fetch(`${fixed}?${params}`);
+          data = await r.json();
+        }
+      }
+    } catch (e) { /* fall through to the original error below */ }
+  }
   // ArcGIS reports problems as a 200 with an {error} body - throw so it gets logged below
   // instead of silently looking like "no sites found" (how the PHI break went unnoticed, Oct 2026)
   if (data.error) throw new Error(`${data.error.code} ${data.error.message}`);

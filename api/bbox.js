@@ -40,7 +40,7 @@ const WALES = "https://datamap.gov.wales/geoserver/inspire-nrw/ows";
 const SOURCES = [
   // England core
   { id:"sssi_en",    outputId:"sssi",   url:`${NE}/SSSI_England/FeatureServer/0/query`,                          nameField:"SSSI_NAME" },
-  { id:"sac_en",     outputId:"sac",    url:`${NE}/Special_Areas_of_Conservation_England/FeatureServer/0/query`, nameField:"SAC_NAME" },
+  { id:"sac_en",     outputId:"sac",    url:`${NE}/Special_Areas_of_Conservation_England/FeatureServer/1/query`, nameField:"SAC_NAME" },
   { id:"spa_en",     outputId:"spa",    url:`${NE}/Special_Protection_Areas_England/FeatureServer/0/query`,      nameField:"SPA_NAME" },
   { id:"ramsar_en",  outputId:"ramsar", url:`${NE}/Ramsar_England/FeatureServer/0/query`,                        nameField:"NAME" },
   { id:"nnr_en",     outputId:"nnr",    url:`${NE}/National_Nature_Reserves_England/FeatureServer/0/query`,      nameField:"NNR_NAME" },
