@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "0 6 * * 1"   # Mondays 06:00 UTC
   workflow_dispatch:       # "Run workflow" button on GitHub's Actions tab
+  push:                    # also re-check whenever the layer list or this check changes
+    branches: [main]
+    paths: ["api/sites.js", "api/bbox.js", "scripts/check-layers.mjs", ".github/workflows/check-layers.yml"]
 jobs:
   check:
     runs-on: ubuntu-latest
