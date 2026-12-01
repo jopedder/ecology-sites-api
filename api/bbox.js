@@ -39,23 +39,23 @@ const WALES = "https://datamap.gov.wales/geoserver/inspire-nrw/ows";
 
 const SOURCES = [
   // England core
-  { id:"sssi_en",    outputId:"sssi",   url:`${NE}/SSSI_England/FeatureServer/0/query`,                          nameField:"SSSI_NAME" },
+  { id:"sssi_en",    outputId:"sssi",   url:`${NE}/SSSI_England/FeatureServer/0/query`,                          nameField:"NAME" },
   { id:"sac_en",     outputId:"sac",    url:`${NE}/Special_Areas_of_Conservation_England/FeatureServer/1/query`, nameField:"SAC_NAME" },
   { id:"spa_en",     outputId:"spa",    url:`${NE}/Special_Protection_Areas_England/FeatureServer/0/query`,      nameField:"SPA_NAME" },
   { id:"ramsar_en",  outputId:"ramsar", url:`${NE}/Ramsar_England/FeatureServer/0/query`,                        nameField:"NAME" },
-  { id:"nnr_en",     outputId:"nnr",    url:`${NE}/National_Nature_Reserves_England/FeatureServer/0/query`,      nameField:"NNR_NAME" },
+  { id:"nnr_en",     outputId:"nnr",    url:`${NE}/National_Nature_Reserves_England/FeatureServer/0/query`,      nameField:"NAME" },
   { id:"np_en",      outputId:"np",     url:`${NE}/National_Parks_England/FeatureServer/0/query`,                nameField:"NAME" },
-  { id:"lnr_en",     outputId:"lnr",    url:`${NE}/Local_Nature_Reserves_England/FeatureServer/0/query`,         nameField:"LNR_NAME" },
+  { id:"lnr_en",     outputId:"lnr",    url:`${NE}/Local_Nature_Reserves_England/FeatureServer/0/query`,         nameField:"NAME" },
   // England optional
   { id:"aonb_en",    outputId:"aonb",   url:`${NE}/Areas_of_Outstanding_Natural_Beauty_England/FeatureServer/0/query`,         nameField:"NAME" },
-  { id:"lpo_en",     outputId:"lpo",    url:`${NE}/Limestone_Pavement_Orders_England/FeatureServer/0/query`,                   nameField:"NAME" },
+  { id:"lpo_en",     outputId:"lpo",    url:`${NE}/Limestone_Pavement_Orders_England/FeatureServer/0/query`,                   nameField:"SITE_NAME" },
   { id:"cp_en",      outputId:"cp",     url:`${NE}/Country_Parks_England/FeatureServer/0/query`,                               nameField:"NAME" },
   { id:"aw_en",      outputId:"aw",     url:`${NE}/Ancient_Woodland_England/FeatureServer/0/query`,                            nameField:"NAME" },
-  { id:"phi_en",     outputId:"phi",    url:`${NE}/Priority_Habitats_Inventory_England/FeatureServer/0/query`,                 nameField:"Main_Habit" },
-  { id:"wpp_en",     outputId:"wpp",    url:`${NE}/Wood_Pasture_and_Parkland/FeatureServer/0/query`,                           nameField:"NAME" },
-  { id:"to_en",      outputId:"to",     url:`${NE}/Traditional_Orchards_HAP_England/FeatureServer/0/query`,                    nameField:"NAME" },
-  { id:"cr_en",      outputId:"cr",     url:`${NE}/Chalk_Rivers_England/FeatureServer/0/query`,                                nameField:"NAME" },
-  { id:"nia_en",     outputId:"nia",    url:`${NE}/Nature_Improvement_Areas_England/FeatureServer/0/query`,                    nameField:"NAME" },
+  { id:"phi_en",     outputId:"phi",    url:`${NE}/Priority_Habitats_Inventory_England/FeatureServer/0/query`,                 nameField:"MainHabs" },
+  { id:"wpp_en",     outputId:"wpp",    url:`${NE}/Wood_Pasture_and_Parkland/FeatureServer/0/query`,                           nameField:"MainHabs" },
+  { id:"to_en",      outputId:"to",     url:`${NE}/Traditional_Orchards_HAP_England/FeatureServer/0/query`,                    nameField:"Prihabtxt" },
+  { id:"cr_en",      outputId:"cr",     url:`${NE}/Chalk_Rivers_England/FeatureServer/0/query`,                                nameField:"rivname" },
+  { id:"nia_en",     outputId:"nia",    url:`${NE}/Nature_Improvement_Areas_England/FeatureServer/0/query`,                    nameField:"NIA_NAME" },
   { id:"nca_en",     outputId:"nca",    url:`${NE}/National_Character_Areas_England/FeatureServer/0/query`,                    nameField:"JCANAME" },
   // Scotland
   { id:"sssi_sc",    outputId:"sssi",   url:`${SC}/Sites_of_Special_Scientific_Interest/FeatureServer/0/query`, nameField:"NAME" },
