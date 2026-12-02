@@ -12,6 +12,9 @@
 //     -> { council, best:{...details} }
 // GET /api/planning?councils=1 -> the list of supported councils
 
+// Council portals are slow (a busy postcode took 13 s on 2 Dec); the default 10 s limit cut it off.
+export const config = { maxDuration: 60 };
+
 export const COUNCILS = {
   // Newark and Sherwood first (Jo, 2 Dec), then Notts, then Derbyshire.
   'newark-sherwood': { name: 'Newark and Sherwood', districts: ['Newark and Sherwood'], base: 'https://publicaccess.newark-sherwooddc.gov.uk/online-applications' },
