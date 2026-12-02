@@ -208,6 +208,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ council: council.name, candidates: cands.slice(0, 10), best });
   } catch (e) {
     console.error('[planning]', q.council, e && e.message);
-    return res.status(502).json({ error: 'Could not reach the ' + council.name + ' planning portal: ' + (e && e.message) });
+    return res.status(502).json({ error: 'Could not reach the ' + council.name + ' planning portal: ' + (e && e.message) + (e && e.cause ? ' (' + (e.cause.code || e.cause.message) + ')' : '') });
   }
 }
